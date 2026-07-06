@@ -5,12 +5,6 @@ import { setUploadSuccess, setUploadError } from '@/store/csvSlice';
 import { resetImport } from '@/store/importSlice';
 import { uploadCSV } from '@/lib/api';
 
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
-}
-
 export default function UploadStep() {
   const dispatch = useAppDispatch();
   const { error } = useAppSelector((s) => s.csv);

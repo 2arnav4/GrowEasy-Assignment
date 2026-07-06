@@ -5,6 +5,7 @@ import UploadStep from '@/components/steps/UploadStep';
 import PreviewStep from '@/components/steps/PreviewStep';
 import ImportingStep from '@/components/steps/ImportingStep';
 import ResultStep from '@/components/steps/ResultStep';
+import { API_BASE } from '@/lib/api';
 import { useAppSelector } from '@/store/hooks';
 
 type StepKey = 'upload' | 'preview' | 'importing' | 'done';
@@ -54,14 +55,13 @@ function Stepper({ activeIndex }: { activeIndex: number }) {
 
 export default function ImporterPage() {
   const csvStep = useAppSelector((s) => s.csv.step);
-  const isImporting = useAppSelector((s) => s.import.isProcessing);
   const importProgress = useAppSelector((s) => s.import.progress);
   const [apiMode, setApiMode] = useState<'gemini-ai' | 'demo' | null>(null);
 
   const activeIndex = getStepIndex(csvStep);
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/health')
+    fetch(`${API_BASE}/api/health`)
       .then((r) => r.json())
       .then((d) => setApiMode(d.mode))
       .catch(() => setApiMode('demo'));
