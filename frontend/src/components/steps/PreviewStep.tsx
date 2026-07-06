@@ -13,7 +13,7 @@ function formatFileSize(bytes: number): string {
 
 export default function PreviewStep() {
   const dispatch = useAppDispatch();
-  const { fileName, fileSize, totalRows, headers, previewRows, allRows } = useAppSelector(
+  const { fileName, fileSize, headers, previewRows, allRows } = useAppSelector(
     (s) => s.csv
   );
 
@@ -33,95 +33,90 @@ export default function PreviewStep() {
     );
   };
 
-  return (
-    <div className="slide-up">
-      {/* File info bar */}
-      <div className="file-bar">
-        <div className="file-bar-icon">📄</div>
-        <div className="file-bar-info">
-          <div className="file-bar-name">{fileName}</div>
-          <div className="file-bar-meta">
-            {formatFileSize(fileSize)} · {totalRows.toLocaleString()} rows ·{' '}
-            {headers.length} columns
-          </div>
-        </div>
-        <button
-          id="change-file-btn"
-          className="btn btn-secondary btn-sm"
-          onClick={() => dispatch(resetCSV())}
-        >
-          ✕ Change File
-        </button>
-      </div>
+  const handleCancel = () => {
+    dispatch(resetCSV());
+  };
 
-      {/* Table */}
-      <div className="table-wrap">
-        <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th style={{ width: 48 }}>#</th>
-                {headers.map((h) => (
-                  <th key={h}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {previewRows.map((row, idx) => (
-                <tr key={idx}>
-                  <td className="muted">{idx + 1}</td>
-                  {headers.map((h) => (
-                    <td key={h} title={row[h] || ''}>
-                      {row[h] || <span className="muted">—</span>}
-                    </td>
+  return (
+    <div className="modal-backdrop">
+      <div className="modal-container animate-in fade-in zoom-in duration-300" data-purpose="csv-import-modal">
+        {/* Modal Header */}
+        <div className="modal-header">
+          <div>
+            <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--text-slate-800)' }}>
+              Import Leads via CSV
+            </h2>
+            <p style={{ fontSize: 13, color: 'var(--text-slate-500)', marginTop: 4 }}>
+              Upload a CSV file to bulk import leads into your system.
+            </p>
+          </div>
+          <button className="modal-close-btn" onClick={handleCancel}>
+            <svg style={{ width: 24, height: 24 }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Modal Content */}
+        <div className="modal-content">
+          {/* File Card */}
+          <div className="file-preview-card" data-purpose="file-card">
+            <div className="file-preview-left">
+              <div className="file-icon-box">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 2V8H20" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 13H16M8 17H16" />
+                </svg>
+              </div>
+              <div>
+                <p className="file-preview-name">{fileName}</p>
+                <p className="file-preview-size">{formatFileSize(fileSize)}</p>
+              </div>
+            </div>
+            <button className="modal-close-btn" style={{ padding: 4 }} onClick={handleCancel}>
+              <svg style={{ width: 20, height: 20 }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Table Data Preview */}
+          <div className="modal-table-scroll">
+            <table className="modal-table">
+              <thead>
+                <tr style={{ color: 'var(--text-slate-700)', borderBottom: '1px solid #f1f5f9' }}>
+                  {headers.slice(0, 5).map((h) => (
+                    <th key={h} style={{ textTransform: 'capitalize', fontSize: 11, fontWeight: 700, padding: 12 }}>
+                      {h}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {totalRows > 20 && (
-          <div
-            style={{
-              padding: '10px 16px',
-              background: '#F8F9FC',
-              borderTop: '1px solid var(--card-border)',
-              fontSize: 12,
-              color: 'var(--text-secondary)',
-              textAlign: 'center',
-            }}
-          >
-            Showing 20 of {totalRows.toLocaleString()} rows — all rows will be imported
+              </thead>
+              <tbody>
+                {previewRows.map((row, idx) => (
+                  <tr key={idx} style={{ borderBottom: '1px solid #f8fafc' }}>
+                    {headers.slice(0, 5).map((h) => (
+                      <td key={h} style={{ fontSize: 11, color: 'var(--text-slate-600)', padding: 12 }}>
+                        {row[h] || <span style={{ color: 'var(--text-slate-300)' }}>-</span>}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        )}
-      </div>
+        </div>
 
-      {/* Confirm bar */}
-      <div
-        style={{
-          marginTop: 20,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '16px 20px',
-          background: 'var(--card-bg)',
-          border: '1px solid var(--card-border)',
-          borderRadius: 'var(--radius-md)',
-        }}
-      >
-        <div>
-          <div style={{ fontSize: 14, fontWeight: 700 }}>Ready to import?</div>
-          <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 2 }}>
-            AI will map all {totalRows} leads to GrowEasy CRM format
-          </div>
+        {/* Modal Actions */}
+        <div className="modal-actions">
+          <button className="modal-btn-cancel" onClick={handleCancel}>
+            Cancel
+          </button>
+          <button className="modal-btn-confirm" onClick={handleConfirmImport}>
+            Upload File
+          </button>
         </div>
-        <button
-          id="confirm-import-btn"
-          className="btn btn-primary btn-lg"
-          onClick={handleConfirmImport}
-        >
-          🚀 Confirm Import
-        </button>
       </div>
     </div>
   );

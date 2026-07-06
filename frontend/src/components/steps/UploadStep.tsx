@@ -1,16 +1,17 @@
 'use client';
 import React, { useCallback, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { setUploadSuccess, setUploadError } from '@/store/csvSlice';
+import { setUploadSuccess, setUploadError, setUploading } from '@/store/csvSlice';
 import { resetImport } from '@/store/importSlice';
 import { uploadCSV } from '@/lib/api';
 
 export default function UploadStep() {
   const dispatch = useAppDispatch();
-  const { error } = useAppSelector((s) => s.csv);
+  const { error, step } = useAppSelector((s) => s.csv);
   const [isDragOver, setIsDragOver] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const isUploading = step === 'uploading';
 
   const handleFile = useCallback(
     async (file: File) => {
@@ -18,7 +19,7 @@ export default function UploadStep() {
         dispatch(setUploadError('Please upload a valid .csv file'));
         return;
       }
-      setIsUploading(true);
+      dispatch(setUploading());
       dispatch(resetImport());
       try {
         const data = await uploadCSV(file);
@@ -27,8 +28,6 @@ export default function UploadStep() {
         dispatch(
           setUploadError(err instanceof Error ? err.message : 'Upload failed. Please try again.')
         );
-      } finally {
-        setIsUploading(false);
       }
     },
     [dispatch]
@@ -46,9 +45,10 @@ export default function UploadStep() {
 
   return (
     <div className="slide-up">
+      {/* Dropzone */}
       <div
         id="csv-drop-zone"
-        className={`drop-zone${isDragOver ? ' drag-over' : ''}`}
+        className={`dotted-dropzone${isDragOver ? ' drag-over' : ''}`}
         onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
         onDragLeave={() => setIsDragOver(false)}
         onDrop={onDrop}
@@ -67,76 +67,55 @@ export default function UploadStep() {
           }}
         />
 
-        <div className="drop-zone-icon">
+        <div className="dropzone-icon-box">
           {isUploading ? (
-            <span className="spin" style={{ fontSize: 26 }}>⏳</span>
+            <span className="spin" style={{ fontSize: 20 }}>⏳</span>
           ) : (
-            '⬆️'
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
           )}
         </div>
 
-        <div className="drop-zone-title">
+        <h4 className="dropzone-title">
           {isUploading ? 'Uploading your file...' : 'Drop your CSV file here'}
-        </div>
-        <div className="drop-zone-sub">
+        </h4>
+        <p className="dropzone-subtext">
           {isUploading ? (
-            'Please wait while we parse your CSV'
+            'Please wait while we parse your CSV content'
           ) : (
-            <>or <span className="drop-zone-accent">click to browse</span></>
+            <>or <span className="dropzone-link">click to browse</span></>
           )}
-        </div>
+        </p>
 
         {!isUploading && (
           <>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '5px 14px',
-                background: '#F0F1F5',
-                borderRadius: 99,
-                fontSize: 12,
-                color: 'var(--text-secondary)',
-                fontWeight: 600,
-              }}
-            >
-              <span>📋</span> Supported: CSV files only
+            <div className="dropzone-badge">
+              📁 Supported: CSV files only
             </div>
-            <div className="drop-zone-note">
+            <p className="dropzone-hint">
               Required: name, email, mobile number — any column names work (AI will map them)
-            </div>
+            </p>
           </>
         )}
       </div>
 
+      {/* Error alert */}
       {error && (
-        <div className="alert alert-error" style={{ marginTop: 12 }}>
-          <span>⚠️</span>
+        <div className="alert alert-error" style={{ marginBottom: 20 }}>
+          <span style={{ fontSize: 16 }}>⚠️</span>
           <span>{error}</span>
         </div>
       )}
 
-      <div
-        style={{
-          marginTop: 20,
-          padding: '14px 18px',
-          background: 'rgba(99,102,241,0.05)',
-          border: '1px solid rgba(99,102,241,0.15)',
-          borderRadius: 'var(--radius-md)',
-          fontSize: 13,
-          color: '#4338CA',
-          display: 'flex',
-          alignItems: 'flex-start',
-          gap: 10,
-        }}
-      >
-        <span style={{ fontSize: 16 }}>💡</span>
-        <div>
-          <strong>No fixed column names needed.</strong> Upload any CSV — Facebook leads, Google
-          Ads exports, real estate sheets, marketing reports — our AI will intelligently map fields
-          to GrowEasy CRM format.
-        </div>
+      {/* Notice info card */}
+      <div className="callout-box">
+        <svg className="callout-icon" fill="currentColor" viewBox="0 0 20 20">
+          <path fillRule="evenodd" clipRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" />
+        </svg>
+        <p className="callout-text">
+          <span className="callout-bold">No fixed column names needed.</span> Upload any CSV — Facebook leads, Google Ads exports, real estate sheets, marketing reports — our AI will intelligently map fields to GrowEasy CRM format.
+        </p>
       </div>
     </div>
   );

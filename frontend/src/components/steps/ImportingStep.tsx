@@ -14,7 +14,7 @@ export default function ImportingStep() {
 
   return (
     <div className="slide-up">
-      {/* Progress */}
+      {/* Progress metrics */}
       <div style={{ marginBottom: 24 }}>
         <div
           style={{
@@ -24,14 +24,14 @@ export default function ImportingStep() {
             marginBottom: 10,
           }}
         >
-          <span style={{ fontWeight: 700, fontSize: 14 }}>
-            {progress < 100 ? '🤖 AI Processing...' : '✅ Complete!'}
+          <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-slate-700)' }}>
+            {progress < 100 ? '🤖 AI Processing batches...' : '✅ Complete!'}
           </span>
           <span
             style={{
               fontWeight: 800,
               fontSize: 22,
-              color: 'var(--brand-coral)',
+              color: 'var(--brand-orange)',
               fontVariantNumeric: 'tabular-nums',
             }}
           >
@@ -43,19 +43,18 @@ export default function ImportingStep() {
         </div>
       </div>
 
-      {/* Console log */}
+      {/* Log Console Container */}
       <div
         ref={consoleRef}
-        className="console-wrap"
-        style={{ marginBottom: 0 }}
+        className="console-container"
         id="import-console"
       >
         {logs.length === 0 ? (
-          <div className="console-line">Initialising import...</div>
+          <div className="console-entry">Initializing import batches...</div>
         ) : (
           logs.map((log, i) => (
-            <div key={i} className="console-line">
-              <span style={{ color: 'var(--sidebar-text)', marginRight: 8 }}>
+            <div key={i} className="console-entry">
+              <span style={{ color: '#64748b', marginRight: 8 }}>
                 [{new Date().toLocaleTimeString()}]
               </span>
               {log}
@@ -63,9 +62,9 @@ export default function ImportingStep() {
           ))
         )}
         {progress < 100 && (
-          <div className="console-line" style={{ color: 'var(--brand-coral)' }}>
+          <div className="console-entry" style={{ color: 'var(--brand-orange)' }}>
             <span className="spin" style={{ display: 'inline-block' }}>◐</span>
-            {' '}waiting...
+            {' '}waiting for API response...
           </div>
         )}
       </div>

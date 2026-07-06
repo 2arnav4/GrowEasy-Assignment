@@ -19,6 +19,7 @@ const STEPS: { key: StepKey; label: string }[] = [
 function getStepIndex(step: string): number {
   switch (step) {
     case 'idle': return 0;
+    case 'uploading': return 0;
     case 'uploaded': return 1;
     case 'importing': return 2;
     case 'done': return 3;
@@ -28,24 +29,29 @@ function getStepIndex(step: string): number {
 
 function Stepper({ activeIndex }: { activeIndex: number }) {
   return (
-    <div className="stepper">
+    <div className="stepper" data-purpose="multi-step-tracker">
+      {/* Background horizontal connector line */}
+      <div className="stepper-bg-line" />
+      
       {STEPS.map((step, idx) => {
         const isDone = idx < activeIndex;
         const isActive = idx === activeIndex;
+        
+        let stepClass = '';
+        if (isActive) stepClass = ' active';
+        else if (isDone) stepClass = ' done';
+
         return (
-          <React.Fragment key={step.key}>
-            <div className="step-item">
-              <div className={`step-circle${isActive ? ' active' : isDone ? ' done' : ''}`}>
+          <div key={step.key} className={`step-item${stepClass}`}>
+            <div className="step-circle">
+              <span className="step-circle-text">
                 {isDone ? '✓' : idx + 1}
-              </div>
-              <span className={`step-label${isActive ? ' active' : isDone ? ' done' : ''}`}>
-                {step.label}
               </span>
             </div>
-            {idx < STEPS.length - 1 && (
-              <div className={`step-connector${isDone ? ' done' : ''}`} />
-            )}
-          </React.Fragment>
+            <span className="step-label">
+              {step.label}
+            </span>
+          </div>
         );
       })}
     </div>
@@ -54,7 +60,6 @@ function Stepper({ activeIndex }: { activeIndex: number }) {
 
 export default function ImporterPage() {
   const csvStep = useAppSelector((s) => s.csv.step);
-  const importProgress = useAppSelector((s) => s.import.progress);
   const [apiMode, setApiMode] = useState<'gemini-ai' | 'demo' | null>(null);
 
   const activeIndex = getStepIndex(csvStep);
@@ -68,11 +73,17 @@ export default function ImporterPage() {
 
   const renderStep = () => {
     switch (csvStep) {
-      case 'idle': return <UploadStep />;
-      case 'uploaded': return <PreviewStep />;
-      case 'importing': return <ImportingStep />;
-      case 'done': return <ResultStep />;
-      default: return <UploadStep />;
+      case 'idle':
+      case 'uploading':
+        return <UploadStep />;
+      case 'uploaded':
+        return <PreviewStep />;
+      case 'importing':
+        return <ImportingStep />;
+      case 'done':
+        return <ResultStep />;
+      default:
+        return <UploadStep />;
     }
   };
 
@@ -81,17 +92,21 @@ export default function ImporterPage() {
       title: 'Import Leads via CSV',
       subtitle: 'Upload a CSV file to bulk import leads into GrowEasy CRM',
     },
+    uploading: {
+      title: 'Import Leads via CSV',
+      subtitle: 'Upload a CSV file to bulk import leads into GrowEasy CRM',
+    },
     uploaded: {
-      title: 'Preview Your Data',
-      subtitle: 'Review the uploaded data before starting AI extraction',
+      title: 'Import Leads via CSV',
+      subtitle: 'Upload a CSV file to bulk import leads into GrowEasy CRM',
     },
     importing: {
       title: 'AI Extracting CRM Fields',
-      subtitle: `Processing leads — ${importProgress}% complete`,
+      subtitle: 'Processing leads chunk-by-chunk using LLM rules',
     },
     done: {
-      title: 'Import Complete!',
-      subtitle: 'Your leads have been extracted and mapped to GrowEasy CRM format',
+      title: 'Manage Your Leads',
+      subtitle: 'Monitor lead status, assign tasks, and close deals faster.',
     },
   };
 
@@ -100,54 +115,51 @@ export default function ImporterPage() {
   return (
     <div className="app-shell">
       <Sidebar />
-      <div className="main-content">
-        {/* Top bar */}
+      <main className="main-content">
+        {/* Top Header */}
         <header className="topbar">
           <div>
-            <div className="topbar-title">Lead Sources</div>
-            <div className="topbar-subtitle">Connect, manage and source all your leads from one dashboard</div>
+            <h2 className="topbar-title">Lead Sources</h2>
+            <p className="topbar-subtitle">Connect, manage and source all your leads from one dashboard</p>
           </div>
-          <div className="topbar-right">
+          <div className="flex items-center">
             {apiMode && (
               <div className={`mode-badge ${apiMode === 'gemini-ai' ? 'ai' : 'demo'}`}>
-                <div className="mode-badge-dot" />
-                {apiMode === 'gemini-ai' ? '🤖 Gemini AI Active' : '🔧 Demo Mode'}
+                <span className="mode-badge-dot" />
+                <span className="mode-badge-text">
+                  {apiMode === 'gemini-ai' ? '🤖 Gemini AI Active' : '🔧 Demo Mode'}
+                </span>
               </div>
             )}
           </div>
         </header>
 
-        {/* Page content */}
-        <main className="page-content">
+        {/* Dashboard Content Wrapper */}
+        <div className="page-container">
           {/* Stepper */}
           <Stepper activeIndex={activeIndex} />
 
-          {/* Card */}
-          <div className="card">
-            <div className="card-header">
-              <div>
-                <div className="card-title">{desc.title}</div>
-                <div className="card-subtitle">{desc.subtitle}</div>
+          {/* Stepper Wizard Card */}
+          {csvStep !== 'done' ? (
+            <div className="card" data-purpose="import-container">
+              <div style={{ marginBottom: 32 }}>
+                <h3 className="card-title">{desc.title}</h3>
+                <p className="card-subtitle">{desc.subtitle}</p>
               </div>
-              {csvStep === 'done' && (
-                <span
-                  style={{
-                    padding: '4px 12px',
-                    background: 'var(--status-good-bg)',
-                    color: 'var(--status-good)',
-                    borderRadius: 99,
-                    fontSize: 12,
-                    fontWeight: 700,
-                  }}
-                >
-                  ✓ Success
-                </span>
-              )}
+              <div>{renderStep()}</div>
             </div>
-            <div className="card-body">{renderStep()}</div>
-          </div>
-        </main>
-      </div>
+          ) : (
+            // Results Page Layout (Directly renders Lead Header and Table card)
+            <div className="slide-up">
+              <div className="leads-header-block">
+                <h1 className="leads-header-title">{desc.title}</h1>
+                <p className="leads-header-subtitle">{desc.subtitle}</p>
+              </div>
+              {renderStep()}
+            </div>
+          )}
+        </div>
+      </main>
     </div>
   );
 }
