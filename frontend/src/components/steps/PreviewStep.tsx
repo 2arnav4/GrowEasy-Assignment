@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
-import { resetCSV, setImporting } from '@/store/csvSlice';
+import { resetCSV, setImporting, setDone } from '@/store/csvSlice';
 import { startImport, updateProgress, finishImport, setImportError } from '@/store/importSlice';
 import { streamImport } from '@/lib/api';
 
@@ -27,6 +27,7 @@ export default function PreviewStep() {
       (progressEvent) => dispatch(updateProgress(progressEvent)),
       (completeData) => {
         dispatch(finishImport(completeData));
+        dispatch(setDone());
       },
       (errMsg) => dispatch(setImportError(errMsg))
     );

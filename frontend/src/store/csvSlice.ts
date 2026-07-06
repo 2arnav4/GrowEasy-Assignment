@@ -8,7 +8,7 @@ export interface CSVState {
   headers: string[];
   previewRows: Record<string, string>[];
   allRows: Record<string, string>[];
-  step: 'idle' | 'uploaded' | 'confirming' | 'importing' | 'done';
+  step: 'idle' | 'uploading' | 'uploaded' | 'confirming' | 'importing' | 'done';
   error: string | null;
 }
 
@@ -28,7 +28,7 @@ const csvSlice = createSlice({
   initialState,
   reducers: {
     setUploading(state) {
-      state.step = 'uploading' as CSVState['step'];
+      state.step = 'uploading';
       state.error = null;
     },
     setUploadSuccess(

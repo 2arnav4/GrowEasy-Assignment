@@ -1,5 +1,9 @@
 // lib/api.ts
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+// API_BASE is empty string in browser (uses Next.js proxy rewrites → backend)
+// Falls back to direct backend URL only for server-side calls or if env var set
+export const API_BASE = typeof window !== 'undefined'
+  ? ''  // Browser: use relative /api/* paths (proxied by Next.js → no CORS)
+  : (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000');
 
 export async function uploadCSV(file: File) {
   const formData = new FormData();
@@ -11,8 +15,14 @@ export async function uploadCSV(file: File) {
   });
 
   if (!res.ok) {
-    const err = await res.json();
-    throw new Error(err.error || 'Upload failed');
+    let errMsg = 'Upload failed';
+    try {
+      const err = await res.json();
+      errMsg = err.error || errMsg;
+    } catch {
+      errMsg = `Upload failed (HTTP ${res.status})`;
+    }
+    throw new Error(errMsg);
   }
 
   return res.json();
@@ -42,8 +52,9 @@ export function streamImport(
       });
 
       if (!res.ok || !res.body) {
-        const text = await res.text();
-        onError(`Server error: ${text}`);
+        let text = '';
+        try { text = await res.text(); } catch { /* ignore */ }
+        onError(`Server error (${res.status}): ${text || 'No response body'}`);
         return;
       }
 
@@ -68,15 +79,17 @@ export function streamImport(
               const data = JSON.parse(line.slice(6));
               if (currentEvent === 'progress') onProgress(data);
               else if (currentEvent === 'complete') onComplete(data);
-              else if (currentEvent === 'error') onError(data.message);
+              else if (currentEvent === 'error') onError(data.message || 'Unknown error');
             } catch {
-              // ignore parse errors on partial chunks
+              // ignore partial chunk parse errors
             }
           }
         }
       }
     } catch (err: unknown) {
-      if (!aborted) onError(err instanceof Error ? err.message : 'Stream error');
+      if (!aborted) {
+        onError(err instanceof Error ? err.message : 'Network error — is the backend running?');
+      }
     }
   })();
 

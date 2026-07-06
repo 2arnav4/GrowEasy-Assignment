@@ -5,7 +5,6 @@ import UploadStep from '@/components/steps/UploadStep';
 import PreviewStep from '@/components/steps/PreviewStep';
 import ImportingStep from '@/components/steps/ImportingStep';
 import ResultStep from '@/components/steps/ResultStep';
-import { API_BASE } from '@/lib/api';
 import { useAppSelector } from '@/store/hooks';
 
 type StepKey = 'upload' | 'preview' | 'importing' | 'done';
@@ -61,7 +60,7 @@ export default function ImporterPage() {
   const activeIndex = getStepIndex(csvStep);
 
   useEffect(() => {
-    fetch(`${API_BASE}/api/health`)
+    fetch('/api/health')
       .then((r) => r.json())
       .then((d) => setApiMode(d.mode))
       .catch(() => setApiMode('demo'));
