@@ -2,11 +2,13 @@
 import { configureStore } from '@reduxjs/toolkit';
 import csvReducer from './csvSlice';
 import importReducer from './importSlice';
+import toastReducer from './toastSlice';
 
 export const store = configureStore({
   reducer: {
     csv: csvReducer,
     import: importReducer,
+    toast: toastReducer,
   },
 });
 

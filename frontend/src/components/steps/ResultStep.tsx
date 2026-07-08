@@ -3,6 +3,7 @@ import React, { useState, useMemo } from 'react';
 import { useAppSelector, useAppDispatch } from '@/store/hooks';
 import { resetCSV } from '@/store/csvSlice';
 import { resetImport } from '@/store/importSlice';
+import { addToast } from '@/store/toastSlice';
 import { downloadCSV } from '@/lib/api';
 
 const STATUS_MAP: Record<string, { label: string; cls: string }> = {
@@ -60,6 +61,12 @@ export default function ResultStep({ onNavigateToUpload }: ResultStepProps) {
     downloadCSV(
       parsed as unknown as Record<string, string>[],
       `groweasy_crm_${fileName.replace('.csv', '')}_${Date.now()}.csv`
+    );
+    dispatch(
+      addToast({
+        message: 'Leads CSV downloaded successfully!',
+        type: 'success',
+      })
     );
   };
 
@@ -254,19 +261,25 @@ export default function ResultStep({ onNavigateToUpload }: ResultStepProps) {
                       <td style={{ textAlign: 'right', paddingRight: 24 }}>
                         <button
                           className="more-btn"
-                          onClick={() =>
-                            alert(
-                              [
-                                row.crm_note ? `Notes: ${row.crm_note}` : '',
-                                row.city ? `City: ${row.city}` : '',
-                                row.state ? `State: ${row.state}` : '',
-                                row.data_source ? `Source: ${row.data_source}` : '',
-                                row.description ? `Desc: ${row.description}` : '',
-                              ]
-                                .filter(Boolean)
-                                .join('\n') || 'No additional details'
-                            )
-                          }
+                          onClick={() => {
+                            const details = [
+                              row.crm_note ? `Notes: ${row.crm_note}` : '',
+                              row.city ? `City: ${row.city}` : '',
+                              row.state ? `State: ${row.state}` : '',
+                              row.data_source ? `Source: ${row.data_source}` : '',
+                              row.description ? `Desc: ${row.description}` : '',
+                            ]
+                              .filter(Boolean)
+                              .join('\n');
+                            
+                            dispatch(
+                              addToast({
+                                message: details || 'No additional details available.',
+                                type: 'info',
+                                duration: 8000,
+                              })
+                            );
+                          }}
                         >
                           More
                           <svg style={{ width: 12, height: 12 }} fill="none" stroke="currentColor" viewBox="0 0 24 24">

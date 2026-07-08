@@ -3,6 +3,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { setUploading, setUploadSuccess, setUploadError, resetCSV, setImporting, setDone } from '@/store/csvSlice';
 import { resetImport, startImport, updateProgress, finishImport, setImportError } from '@/store/importSlice';
+import { addToast } from '@/store/toastSlice';
 import { uploadCSV, streamImport } from '@/lib/api';
 
 function formatFileSize(bytes: number): string {
@@ -52,7 +53,14 @@ export default function CSVImportModal({ onClose }: CSVImportModalProps) {
   const handleFile = useCallback(
     async (file: File) => {
       if (!file.name.endsWith('.csv')) {
-        dispatch(setUploadError('Please upload a valid .csv file'));
+        const errorMsg = 'Please upload a valid .csv file';
+        dispatch(setUploadError(errorMsg));
+        dispatch(
+          addToast({
+            message: errorMsg,
+            type: 'error',
+          })
+        );
         return;
       }
       dispatch(setUploading());
@@ -60,8 +68,21 @@ export default function CSVImportModal({ onClose }: CSVImportModalProps) {
       try {
         const data = await uploadCSV(file);
         dispatch(setUploadSuccess(data));
+        dispatch(
+          addToast({
+            message: `Successfully parsed "${file.name}"! Ready for import.`,
+            type: 'success',
+          })
+        );
       } catch (err: unknown) {
-        dispatch(setUploadError(err instanceof Error ? err.message : 'Upload failed. Please try again.'));
+        const errorMsg = err instanceof Error ? err.message : 'Upload failed. Please try again.';
+        dispatch(setUploadError(errorMsg));
+        dispatch(
+          addToast({
+            message: errorMsg,
+            type: 'error',
+          })
+        );
       }
     },
     [dispatch]
@@ -80,6 +101,12 @@ export default function CSVImportModal({ onClose }: CSVImportModalProps) {
   const handleConfirmImport = () => {
     dispatch(setImporting());
     dispatch(startImport());
+    dispatch(
+      addToast({
+        message: 'AI Import started. Processing batches...',
+        type: 'info',
+      })
+    );
     streamImport(
       headers,
       allRows,
@@ -87,9 +114,25 @@ export default function CSVImportModal({ onClose }: CSVImportModalProps) {
       (completeData) => {
         dispatch(finishImport(completeData));
         dispatch(setDone());
+        dispatch(
+          addToast({
+            message: `Successfully imported ${completeData.totalImported} leads! (${completeData.totalSkipped} skipped)`,
+            type: 'success',
+            duration: 6000,
+          })
+        );
         onClose(); // close modal — page.tsx auto-navigates to Manage Leads via useEffect
       },
-      (errMsg) => dispatch(setImportError(errMsg))
+      (errMsg) => {
+        dispatch(setImportError(errMsg));
+        dispatch(
+          addToast({
+            message: `Import failed: ${errMsg}`,
+            type: 'error',
+            duration: 8000,
+          })
+        );
+      }
     );
   };
 
