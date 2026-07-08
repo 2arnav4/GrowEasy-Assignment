@@ -14,9 +14,9 @@ const CRM_FIELDS = [
 
 // Models to try in order of preference (free-tier compatible)
 const MODEL_PRIORITY = [
-  'gemini-2.0-flash',
-  'gemini-2.0-flash-lite',
-  'gemini-1.5-flash',
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-flash-latest',
 ];
 
 const CRM_FIELDS_DESC = `
@@ -95,7 +95,7 @@ function buildPrompt(headers, rows) {
   return `You are a CRM data extraction assistant for GrowEasy CRM.
 
 Given the following CSV data (as JSON objects), intelligently extract and transform each record into the GrowEasy CRM format.
-The column names may be in any format — map them intelligently to CRM fields.
+The column names may be in any format — map them intelligently to CRM fields based on both header names AND actual values.
 
 CSV Column Headers: ${headers.join(', ')}
 
@@ -113,7 +113,6 @@ IMPORTANT INSTRUCTIONS:
 }
 
 let genAI = null;
-let workingModel = null; // cache the first model that works
 
 function getGenAI() {
   const apiKey = process.env.GEMINI_API_KEY;
@@ -127,25 +126,52 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-/** Try to generate content with automatic model fallback and rate-limit retry. */
+/**
+ * Try to generate content with automatic model fallback and rate-limit retry.
+ * NOTE: does NOT cache a "workingModel" across calls — a model that worked
+ * once can still get rate-limited later (free tier: 15 req/min), so every
+ * call is free to fall through the full MODEL_PRIORITY list.
+ */
 async function generateWithFallback(prompt) {
   const ai = getGenAI();
   if (!ai) throw new Error('NO_API_KEY');
 
-  const modelsToTry = workingModel ? [workingModel] : MODEL_PRIORITY;
   let lastErrorMsg = '';
 
-  for (const modelName of modelsToTry) {
-    let retries = 4; // Increase to 4 retries for more rate-limit resilience
+  for (const modelName of MODEL_PRIORITY) {
+    let retries = 2; // fewer retries per model since we now have 3 fallback layers
     while (retries >= 0) {
       try {
         const model = ai.getGenerativeModel({ model: modelName });
-        const result = await model.generateContent(prompt);
-        workingModel = modelName;
-        return result.response.text();
+        const result = await model.generateContent({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            maxOutputTokens: 8192,
+            temperature: 0.2,
+          },
+        });
+
+        const candidate = result.response.candidates?.[0];
+        const finishReason = candidate?.finishReason;
+
+        if (finishReason === 'MAX_TOKENS') {
+          throw new Error('TRUNCATED_RESPONSE: hit maxOutputTokens before completing JSON array');
+        }
+        if (finishReason === 'SAFETY') {
+          throw new Error(`SAFETY_BLOCK: ${JSON.stringify(candidate.safetyRatings)}`);
+        }
+
+        const text = result.response.text();
+        if (!text || !text.trim()) {
+          throw new Error(`EMPTY_RESPONSE: finishReason=${finishReason || 'unknown'}`);
+        }
+
+        return text;
       } catch (err) {
         const msg = err.message || '';
         lastErrorMsg = msg;
+
         const isRateLimit =
           msg.includes('429') ||
           msg.includes('Too Many Requests') ||
@@ -153,24 +179,33 @@ async function generateWithFallback(prompt) {
           msg.includes('exhausted') ||
           msg.includes('Quota');
 
-        if (isRateLimit) {
+        const isTransient =
+          isRateLimit ||
+          msg.includes('TRUNCATED_RESPONSE') ||
+          msg.includes('EMPTY_RESPONSE') ||
+          msg.includes('500');
+
+        if (isTransient) {
           if (retries > 0) {
-            // Exponential backoff: 5s, 10s, 15s, 20s
-            const waitTime = (4 - retries + 1) * 5000;
-            console.log(`Rate limit on ${modelName}: ${msg.slice(0, 100)}. Retrying in ${waitTime / 1000}s... (${retries} retries left)`);
+            const waitTime = (3 - retries) * 5000 + 5000; // 5s, 10s
+            console.log(`Transient issue on ${modelName}: ${msg.slice(0, 120)}. Retrying in ${waitTime / 1000}s... (${retries} retries left)`);
             await sleep(waitTime);
             retries--;
             continue;
           }
-          console.log(`Rate limit exhausted on ${modelName}, trying next model...`);
+          console.log(`${modelName} exhausted retries (${msg.slice(0, 120)}), trying next model...`);
           break;
         }
-        const isNotFound = msg.includes('404') || msg.includes('not found') || msg.includes('500');
+
+        const isNotFound = msg.includes('404') || msg.includes('not found');
         if (isNotFound) {
-          console.log(`Model ${modelName} not available or failed (${msg.slice(0, 100)}), trying next...`);
+          console.log(`Model ${modelName} not available (${msg.slice(0, 100)}), trying next...`);
           break;
         }
-        throw err;
+
+        // Unknown/non-recoverable error — don't burn retries on it, just move to next model
+        console.log(`Unrecoverable error on ${modelName}: ${msg.slice(0, 150)}, trying next model...`);
+        break;
       }
     }
   }
@@ -190,7 +225,8 @@ export async function processWithAI(headers, rows) {
   const prompt = buildPrompt(headers, rows);
   let responseText = await generateWithFallback(prompt);
 
-  // Strip markdown code fences if model wraps response anyway
+  // Strip markdown code fences defensively, even though responseMimeType
+  // should prevent them — some model/SDK versions still add them occasionally.
   responseText = responseText
     .replace(/^```json\s*/i, '')
     .replace(/^```\s*/i, '')
