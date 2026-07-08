@@ -282,7 +282,7 @@ export default function CSVImportModal({ onClose }: CSVImportModalProps) {
               style={{ opacity: hasFile ? 1 : 0.55, cursor: hasFile ? 'pointer' : 'not-allowed' }}
               disabled={!hasFile}
             >
-              Upload File
+              {hasFile ? 'Confirm Import' : 'Select CSV First'}
             </button>
           </div>
         )}

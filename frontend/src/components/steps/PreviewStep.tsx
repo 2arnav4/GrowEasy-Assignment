@@ -114,7 +114,7 @@ export default function PreviewStep() {
             Cancel
           </button>
           <button className="modal-btn-confirm" onClick={handleConfirmImport}>
-            Upload File
+            Confirm Import
           </button>
         </div>
       </div>
