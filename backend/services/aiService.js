@@ -135,7 +135,7 @@ async function generateWithFallback(prompt) {
   const modelsToTry = workingModel ? [workingModel] : MODEL_PRIORITY;
 
   for (const modelName of modelsToTry) {
-    let retries = 2;
+    let retries = 4; // Increase to 4 retries for more rate-limit resilience
     while (retries >= 0) {
       try {
         const model = ai.getGenerativeModel({ model: modelName });
@@ -144,18 +144,28 @@ async function generateWithFallback(prompt) {
         return result.response.text();
       } catch (err) {
         const msg = err.message || '';
-        if (msg.includes('429') || msg.includes('Too Many Requests')) {
+        const isRateLimit =
+          msg.includes('429') ||
+          msg.includes('Too Many Requests') ||
+          msg.includes('RESOURCE_EXHAUSTED') ||
+          msg.includes('exhausted') ||
+          msg.includes('Quota');
+
+        if (isRateLimit) {
           if (retries > 0) {
-            console.log(`Rate limit on ${modelName}, retrying in 5s... (${retries} retries left)`);
-            await sleep(5000);
+            // Exponential backoff: 5s, 10s, 15s, 20s
+            const waitTime = (4 - retries + 1) * 5000;
+            console.log(`Rate limit on ${modelName}: ${msg.slice(0, 100)}. Retrying in ${waitTime / 1000}s... (${retries} retries left)`);
+            await sleep(waitTime);
             retries--;
             continue;
           }
           console.log(`Rate limit exhausted on ${modelName}, trying next model...`);
           break;
         }
-        if (msg.includes('404') || msg.includes('not found')) {
-          console.log(`Model ${modelName} not available, trying next...`);
+        const isNotFound = msg.includes('404') || msg.includes('not found') || msg.includes('500');
+        if (isNotFound) {
+          console.log(`Model ${modelName} not available or failed (${msg.slice(0, 100)}), trying next...`);
           break;
         }
         throw err;
