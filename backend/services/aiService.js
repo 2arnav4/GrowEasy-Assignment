@@ -133,6 +133,7 @@ async function generateWithFallback(prompt) {
   if (!ai) throw new Error('NO_API_KEY');
 
   const modelsToTry = workingModel ? [workingModel] : MODEL_PRIORITY;
+  let lastErrorMsg = '';
 
   for (const modelName of modelsToTry) {
     let retries = 4; // Increase to 4 retries for more rate-limit resilience
@@ -144,6 +145,7 @@ async function generateWithFallback(prompt) {
         return result.response.text();
       } catch (err) {
         const msg = err.message || '';
+        lastErrorMsg = msg;
         const isRateLimit =
           msg.includes('429') ||
           msg.includes('Too Many Requests') ||
@@ -173,7 +175,7 @@ async function generateWithFallback(prompt) {
     }
   }
 
-  throw new Error('All Gemini models failed or rate limited.');
+  throw new Error(`All Gemini models failed or rate limited. Last error: ${lastErrorMsg}`);
 }
 
 // ── Public API ──────────────────────────────────────────────────────────────
