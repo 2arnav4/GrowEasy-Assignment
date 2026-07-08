@@ -193,9 +193,7 @@ export default function CSVImportModal({ onClose }: CSVImportModalProps) {
                         Supported file: .csv (max 5MB)
                       </div>
                       <p className="modal-dropzone-hint">
-                        Required headers: created_at, name, email, country_code,<br />
-                        mobile_without_country_code, company, city, state, country, lead_owner,<br />
-                        crm_status, crm_note. Template includes default + custom CRM fields to reduce upload errors.
+                        No fixed headers required. Upload any CSV with lead data; AI maps the columns into GrowEasy CRM fields.
                       </p>
                     </>
                   )}
