@@ -10,7 +10,6 @@ AI-powered CSV importer for GrowEasy CRM. Upload any CSV format — Facebook lea
 ## Features
 
 - 🤖 **Gemini AI extraction** — intelligently maps messy CSVs to CRM format
-- 🔧 **Demo mode** — works instantly with zero configuration (no API key needed)
 - 📦 **Redux state management** — clean, predictable UI state
 - 📡 **Server-Sent Events** — real-time progress updates during batch processing
 - 📋 **Live CSV preview** — sticky-header scrollable table before import
@@ -24,9 +23,9 @@ AI-powered CSV importer for GrowEasy CRM. Upload any CSV format — Facebook lea
 
 | Layer | Technology |
 |---|---|
-| Frontend | Next.js 15, TypeScript, Redux Toolkit, Vanilla CSS |
+| Frontend | Next.js 16, TypeScript, Redux Toolkit, Vanilla CSS |
 | Backend | Node.js, Express, ES Modules |
-| AI | Google Gemini 1.5 Flash (free tier) |
+| AI | Google Gemini 2.0 Flash (free tier) |
 | State | Redux Toolkit + RTK |
 | Streaming | Server-Sent Events (SSE) |
 
@@ -57,8 +56,8 @@ cd ../frontend && npm install
 
 #### Backend (`backend/.env`)
 ```env
-PORT=5000
-GEMINI_API_KEY=your_key_here   # Optional — leave blank for Demo Mode
+PORT=8000
+GEMINI_API_KEY=your_key_here   # Required
 ```
 
 #### Get a FREE Gemini API key (no credit card required):
@@ -67,15 +66,13 @@ GEMINI_API_KEY=your_key_here   # Optional — leave blank for Demo Mode
 3. Click "Create API Key"
 4. Copy and paste into `backend/.env`
 
-> **No key? No problem!** Leave `GEMINI_API_KEY` blank and the app runs in **Demo Mode** using a smart rule-based field mapper.
-
 ### 4. Start both servers
 
 **Terminal 1 — Backend:**
 ```bash
 cd backend
 npm run dev
-# ✅ Running on http://localhost:5000
+# ✅ Running on http://localhost:8000
 ```
 
 **Terminal 2 — Frontend:**
