@@ -1,11 +1,16 @@
 // services/aiService.js
 // Handles AI-based CRM field extraction using Google Gemini (free tier).
-// Falls back to demo mode if no API key is configured.
 
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const ALLOWED_STATUS = ['GOOD_LEAD_FOLLOW_UP', 'DID_NOT_CONNECT', 'BAD_LEAD', 'SALE_DONE'];
 const ALLOWED_SOURCES = ['leads_on_demand', 'meridian_tower', 'eden_park', 'varah_swamy', 'sarjapur_plots'];
+
+const CRM_FIELDS = [
+  'created_at', 'name', 'email', 'country_code', 'mobile_without_country_code',
+  'company', 'city', 'state', 'country', 'lead_owner', 'crm_status', 'crm_note',
+  'data_source', 'possession_time', 'description',
+];
 
 // Models to try in order of preference (free-tier compatible)
 const MODEL_PRIORITY = [
@@ -43,6 +48,48 @@ Strict Rules:
 8. Do NOT add any text that would introduce line breaks inside a JSON string value.
 `;
 
+// ── Validation helpers ──────────────────────────────────────────────────────
+
+/** Returns true if status is one of the 4 allowed CRM status values. */
+export function isAllowedStatus(value) {
+  return ALLOWED_STATUS.includes(value);
+}
+
+/** Returns true if source is one of the 5 allowed data source values. */
+export function isAllowedSource(value) {
+  return ALLOWED_SOURCES.includes(value);
+}
+
+/**
+ * Returns true when the record must be skipped:
+ * no email AND no mobile_without_country_code.
+ */
+export function shouldSkipRecord(rec) {
+  const email = (rec.email || '').trim();
+  const mobile = (rec.mobile_without_country_code || '').trim();
+  return email === '' && mobile === '';
+}
+
+/**
+ * Sanitizes one AI-returned record:
+ * - Ensures all CRM fields exist and are strings.
+ * - Forces crm_status to allowed enum or "".
+ * - Forces data_source to allowed enum or "".
+ * - Normalises null/undefined to "".
+ */
+export function sanitizeRecord(raw) {
+  const rec = {};
+  for (const field of CRM_FIELDS) {
+    const val = raw[field];
+    rec[field] = val === null || val === undefined ? '' : String(val).trim();
+  }
+  if (!isAllowedStatus(rec.crm_status)) rec.crm_status = '';
+  if (rec.data_source !== '' && !isAllowedSource(rec.data_source)) rec.data_source = '';
+  return rec;
+}
+
+// ── AI client helpers ───────────────────────────────────────────────────────
+
 function buildPrompt(headers, rows) {
   const rowsJson = JSON.stringify(rows, null, 2);
   return `You are a CRM data extraction assistant for GrowEasy CRM.
@@ -75,21 +122,16 @@ function getGenAI() {
   return genAI;
 }
 
-/**
- * Sleep for ms milliseconds.
- */
+/** Sleep for ms milliseconds. */
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-/**
- * Try to generate content with automatic model fallback and rate-limit retry.
- */
+/** Try to generate content with automatic model fallback and rate-limit retry. */
 async function generateWithFallback(prompt) {
   const ai = getGenAI();
   if (!ai) throw new Error('NO_API_KEY');
 
-  // If we already found a working model, use it directly
   const modelsToTry = workingModel ? [workingModel] : MODEL_PRIORITY;
 
   for (const modelName of modelsToTry) {
@@ -98,7 +140,7 @@ async function generateWithFallback(prompt) {
       try {
         const model = ai.getGenerativeModel({ model: modelName });
         const result = await model.generateContent(prompt);
-        workingModel = modelName; // Cache success
+        workingModel = modelName;
         return result.response.text();
       } catch (err) {
         const msg = err.message || '';
@@ -110,20 +152,21 @@ async function generateWithFallback(prompt) {
             continue;
           }
           console.log(`Rate limit exhausted on ${modelName}, trying next model...`);
-          break; // try next model
+          break;
         }
         if (msg.includes('404') || msg.includes('not found')) {
           console.log(`Model ${modelName} not available, trying next...`);
-          break; // try next model
+          break;
         }
-        // Other errors — rethrow
         throw err;
       }
     }
   }
 
-  throw new Error('All Gemini models failed or rate limited. Falling back to demo mapper.');
+  throw new Error('All Gemini models failed or rate limited.');
 }
+
+// ── Public API ──────────────────────────────────────────────────────────────
 
 /**
  * Process a batch of rows with Gemini AI.
@@ -157,18 +200,14 @@ export async function processWithAI(headers, rows) {
   const skipped = [];
 
   for (const rec of records) {
-    // Strip internal _skip fields
-    // eslint-disable-next-line no-unused-vars
-    const { _skip, _skip_reason, ...clean } = rec;
+    const { _skip, _skip_reason, ...raw } = rec;
 
-    // Ensure all values are strings
-    for (const key of Object.keys(clean)) {
-      if (clean[key] === null || clean[key] === undefined) clean[key] = '';
-      else clean[key] = String(clean[key]);
-    }
+    // Sanitize and validate every field
+    const clean = sanitizeRecord(raw);
 
-    if (_skip) {
-      skipped.push({ original: clean, reason: _skip_reason || 'Skipped by AI' });
+    // Skip if AI flagged it OR if contact info is missing after sanitization
+    if (_skip || shouldSkipRecord(clean)) {
+      skipped.push({ original: clean, reason: _skip_reason || 'No contact info' });
     } else {
       parsed.push(clean);
     }
