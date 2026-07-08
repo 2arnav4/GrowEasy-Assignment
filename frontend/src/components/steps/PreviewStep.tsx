@@ -86,7 +86,7 @@ export default function PreviewStep() {
             <table className="modal-table">
               <thead>
                 <tr style={{ color: 'var(--text-slate-700)', borderBottom: '1px solid #f1f5f9' }}>
-                  {headers.slice(0, 5).map((h) => (
+                  {headers.map((h) => (
                     <th key={h} style={{ textTransform: 'capitalize', fontSize: 11, fontWeight: 700, padding: 12 }}>
                       {h}
                     </th>
@@ -96,7 +96,7 @@ export default function PreviewStep() {
               <tbody>
                 {previewRows.map((row, idx) => (
                   <tr key={idx} style={{ borderBottom: '1px solid #f8fafc' }}>
-                    {headers.slice(0, 5).map((h) => (
+                    {headers.map((h) => (
                       <td key={h} style={{ fontSize: 11, color: 'var(--text-slate-600)', padding: 12 }}>
                         {row[h] || <span style={{ color: 'var(--text-slate-300)' }}>-</span>}
                       </td>
