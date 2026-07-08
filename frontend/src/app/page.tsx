@@ -1,163 +1,144 @@
 'use client';
 import React, { useEffect, useState } from 'react';
-import Sidebar from '@/components/ui/Sidebar';
-import UploadStep from '@/components/steps/UploadStep';
-import PreviewStep from '@/components/steps/PreviewStep';
+import Sidebar, { type ViewId } from '@/components/ui/Sidebar';
+import LeadSourcesView from '@/components/views/LeadSourcesView';
+import CSVImportModal from '@/components/steps/CSVImportModal';
 import ImportingStep from '@/components/steps/ImportingStep';
 import ResultStep from '@/components/steps/ResultStep';
 import { useAppSelector } from '@/store/hooks';
 
-type StepKey = 'upload' | 'preview' | 'importing' | 'done';
+// ── Page header meta ──────────────────────────────────────────
+const TOPBAR: Record<string, { title: string; subtitle: string }> = {
+  'lead-sources':    { title: 'Lead Sources',          subtitle: 'Connect, manage and control all your lead channels from one dashboard.' },
+  'manage-leads':    { title: 'Manage Your Leads',     subtitle: 'Monitor lead status, assign tasks, and close deals faster.' },
+  dashboard:         { title: 'Dashboard',              subtitle: 'Overview of your CRM activity' },
+  'generate-leads':  { title: 'Generate Leads',        subtitle: 'Create new lead generation campaigns' },
+  'engage-leads':    { title: 'Engage Leads',          subtitle: 'Send messages and follow-ups to your leads' },
+  'team-members':    { title: 'Team Members',          subtitle: 'Manage your team and permissions' },
+  'ad-accounts':     { title: 'Ad Accounts',           subtitle: 'Connect your advertising accounts' },
+  'whatsapp-account':{ title: 'WhatsApp Account',      subtitle: 'Manage WhatsApp business integration' },
+  'tele-calling':    { title: 'Tele Calling',          subtitle: 'Manage calls and call logs' },
+  'crm-fields':      { title: 'CRM Fields',            subtitle: 'Customise your CRM data structure' },
+  'api-center':      { title: 'API Center',            subtitle: 'Access GrowEasy APIs and webhooks' },
+};
 
-const STEPS: { key: StepKey; label: string }[] = [
-  { key: 'upload', label: 'Upload CSV' },
-  { key: 'preview', label: 'Preview Data' },
-  { key: 'importing', label: 'AI Processing' },
-  { key: 'done', label: 'Results' },
-];
+const PAGE_LABELS: Record<string, string> = {
+  dashboard:          'Dashboard',
+  'generate-leads':   'Generate Leads',
+  'engage-leads':     'Engage Leads',
+  'team-members':     'Team Members',
+  'ad-accounts':      'Ad Accounts',
+  'whatsapp-account': 'WhatsApp Account',
+  'tele-calling':     'Tele Calling',
+  'crm-fields':       'CRM Fields',
+  'api-center':       'API Center',
+};
 
-function getStepIndex(step: string): number {
-  switch (step) {
-    case 'idle': return 0;
-    case 'uploading': return 0;
-    case 'uploaded': return 1;
-    case 'importing': return 2;
-    case 'done': return 3;
-    default: return 0;
-  }
-}
-
-function Stepper({ activeIndex }: { activeIndex: number }) {
+// ── Coming Soon stub ──────────────────────────────────────────
+function ComingSoon({ view }: { view: ViewId }) {
   return (
-    <div className="stepper" data-purpose="multi-step-tracker">
-      {/* Background horizontal connector line */}
-      <div className="stepper-bg-line" />
-      
-      {STEPS.map((step, idx) => {
-        const isDone = idx < activeIndex;
-        const isActive = idx === activeIndex;
-        
-        let stepClass = '';
-        if (isActive) stepClass = ' active';
-        else if (isDone) stepClass = ' done';
-
-        return (
-          <div key={step.key} className={`step-item${stepClass}`}>
-            <div className="step-circle">
-              <span className="step-circle-text">
-                {isDone ? '✓' : idx + 1}
-              </span>
-            </div>
-            <span className="step-label">
-              {step.label}
-            </span>
-          </div>
-        );
-      })}
+    <div style={{
+      display: 'flex', flexDirection: 'column', alignItems: 'center',
+      justifyContent: 'center', height: '60vh', gap: 16,
+    }}>
+      <div style={{ fontSize: 52 }}>🚧</div>
+      <h2 style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-slate-800)' }}>
+        {PAGE_LABELS[view] ?? String(view)}
+      </h2>
+      <p style={{ fontSize: 14, color: 'var(--text-slate-500)', textAlign: 'center', maxWidth: 360 }}>
+        This section is part of the full GrowEasy CRM and is not included in this assignment demo.
+      </p>
     </div>
   );
 }
 
+// ── Main Page ─────────────────────────────────────────────────
 export default function ImporterPage() {
   const csvStep = useAppSelector((s) => s.csv.step);
-  const [apiMode, setApiMode] = useState<'gemini-ai' | 'demo' | null>(null);
 
-  const activeIndex = getStepIndex(csvStep);
+  const [currentView, setCurrentView]       = useState<ViewId>('lead-sources');
+  const [showCsvModal, setShowCsvModal]     = useState(false);
 
+  // When import finishes, close modal and navigate to Manage Leads
   useEffect(() => {
-    fetch('/api/health')
-      .then((r) => r.json())
-      .then((d) => setApiMode(d.mode))
-      .catch(() => setApiMode('demo'));
-  }, []);
-
-  const renderStep = () => {
-    switch (csvStep) {
-      case 'idle':
-      case 'uploading':
-        return <UploadStep />;
-      case 'uploaded':
-        return <PreviewStep />;
-      case 'importing':
-        return <ImportingStep />;
-      case 'done':
-        return <ResultStep />;
-      default:
-        return <UploadStep />;
+    if (csvStep === 'done') {
+      const timer = setTimeout(() => {
+        setShowCsvModal(false);
+        setCurrentView('manage-leads');
+      }, 0);
+      return () => clearTimeout(timer);
     }
+  }, [csvStep]);
+
+  const handleNavigate = (view: ViewId) => {
+    // Navigating away from lead-sources while modal is open — close modal
+    if (view !== 'lead-sources') setShowCsvModal(false);
+    setCurrentView(view);
   };
 
-  const STEP_DESCRIPTIONS: Record<string, { title: string; subtitle: string }> = {
-    idle: {
-      title: 'Import Leads via CSV',
-      subtitle: 'Upload a CSV file to bulk import leads into GrowEasy CRM',
-    },
-    uploading: {
-      title: 'Import Leads via CSV',
-      subtitle: 'Upload a CSV file to bulk import leads into GrowEasy CRM',
-    },
-    uploaded: {
-      title: 'Import Leads via CSV',
-      subtitle: 'Upload a CSV file to bulk import leads into GrowEasy CRM',
-    },
-    importing: {
-      title: 'AI Extracting CRM Fields',
-      subtitle: 'Processing leads chunk-by-chunk using LLM rules',
-    },
-    done: {
-      title: 'Manage Your Leads',
-      subtitle: 'Monitor lead status, assign tasks, and close deals faster.',
-    },
+  const handleNavigateToUpload = () => {
+    setCurrentView('lead-sources');
   };
 
-  const desc = STEP_DESCRIPTIONS[csvStep] || STEP_DESCRIPTIONS.idle;
+  const topbar = TOPBAR[currentView] ?? { title: String(currentView), subtitle: '' };
+
+  // ── Render main content area ──────────────────────────────────
+  const renderMain = () => {
+    // Lead Sources — shows the channel grid background + CSV modal overlay
+    if (currentView === 'lead-sources') {
+      return (
+        <>
+          {/* While AI is processing, show an inline progress screen */}
+          {csvStep === 'importing' ? (
+            <div className="card slide-up">
+              <div style={{ marginBottom: 20 }}>
+                <h3 className="card-title">AI Extracting CRM Fields</h3>
+                <p className="card-subtitle">Processing your leads in batches — please wait…</p>
+              </div>
+              <ImportingStep />
+            </div>
+          ) : (
+            <LeadSourcesView onOpenCSVImport={() => setShowCsvModal(true)} />
+          )}
+
+          {/* CSV Import Modal — overlays on top of the Lead Sources page */}
+          {showCsvModal && csvStep !== 'importing' && (
+            <CSVImportModal onClose={() => setShowCsvModal(false)} />
+          )}
+        </>
+      );
+    }
+
+    // Manage Leads — shows the results table
+    if (currentView === 'manage-leads') {
+      return (
+        <div className="slide-up">
+          <div className="leads-header-block">
+            <h1 className="leads-header-title">{topbar.title}</h1>
+            <p className="leads-header-subtitle">{topbar.subtitle}</p>
+          </div>
+          <ResultStep onNavigateToUpload={handleNavigateToUpload} />
+        </div>
+      );
+    }
+
+    // All other pages — Coming Soon
+    return <ComingSoon view={currentView} />;
+  };
 
   return (
     <div className="app-shell">
-      <Sidebar />
+      <Sidebar currentView={currentView} onNavigate={handleNavigate} />
       <main className="main-content">
-        {/* Top Header */}
+        {/* Topbar */}
         <header className="topbar">
           <div>
-            <h2 className="topbar-title">Lead Sources</h2>
-            <p className="topbar-subtitle">Connect, manage and source all your leads from one dashboard</p>
-          </div>
-          <div className="flex items-center">
-            {apiMode && (
-              <div className={`mode-badge ${apiMode === 'gemini-ai' ? 'ai' : 'demo'}`}>
-                <span className="mode-badge-dot" />
-                <span className="mode-badge-text">
-                  {apiMode === 'gemini-ai' ? '🤖 Gemini AI Active' : '🔧 Demo Mode'}
-                </span>
-              </div>
-            )}
+            <h2 className="topbar-title">{topbar.title}</h2>
+            <p className="topbar-subtitle">{topbar.subtitle}</p>
           </div>
         </header>
-
-        {/* Dashboard Content Wrapper */}
         <div className="page-container">
-          {/* Stepper */}
-          <Stepper activeIndex={activeIndex} />
-
-          {/* Stepper Wizard Card */}
-          {csvStep !== 'done' ? (
-            <div className="card" data-purpose="import-container">
-              <div style={{ marginBottom: 32 }}>
-                <h3 className="card-title">{desc.title}</h3>
-                <p className="card-subtitle">{desc.subtitle}</p>
-              </div>
-              <div>{renderStep()}</div>
-            </div>
-          ) : (
-            // Results Page Layout (Directly renders Lead Header and Table card)
-            <div className="slide-up">
-              <div className="leads-header-block">
-                <h1 className="leads-header-title">{desc.title}</h1>
-                <p className="leads-header-subtitle">{desc.subtitle}</p>
-              </div>
-              {renderStep()}
-            </div>
-          )}
+          {renderMain()}
         </div>
       </main>
     </div>

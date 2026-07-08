@@ -95,7 +95,6 @@ export default function CSVImportModal({ onClose }: CSVImportModalProps) {
 
   // While importing, show a processing screen inside the modal
   const renderImporting = () => {
-    const { progress, logs } = { progress: 0, logs: [] } as { progress: number; logs: string[] };
     return (
       <div style={{ padding: '24px 32px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20 }}>
         <div style={{ fontSize: 40 }}>🤖</div>
