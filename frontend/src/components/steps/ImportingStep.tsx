@@ -25,7 +25,7 @@ export default function ImportingStep() {
           }}
         >
           <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-slate-700)' }}>
-            {progress < 100 ? '🤖 AI Processing batches...' : '✅ Complete!'}
+            {progress < 100 ? 'AI Processing batches...' : 'Complete!'}
           </span>
           <span
             style={{

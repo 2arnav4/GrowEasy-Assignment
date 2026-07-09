@@ -13,18 +13,8 @@ function ToastItem({ id, message, type, duration }: { id: string; message: strin
     return () => clearTimeout(timer);
   }, [id, duration, dispatch]);
 
-  const getIcon = () => {
-    switch (type) {
-      case 'success': return '✅';
-      case 'error': return '❌';
-      case 'warning': return '⚠️';
-      default: return 'ℹ️';
-    }
-  };
-
   return (
     <div className={`toast-item ${type}`} onClick={() => dispatch(removeToast(id))}>
-      <span className="toast-icon">{getIcon()}</span>
       <div className="toast-content">{message}</div>
       <button className="toast-close">&times;</button>
     </div>

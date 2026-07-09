@@ -214,7 +214,7 @@ export default function ResultStep({ onNavigateToUpload }: ResultStepProps) {
           <div className="leads-table-container">
             {displayedLeads.length === 0 ? (
               <div className="empty-state">
-                <div className="empty-state-icon">🔍</div>
+                <div className="empty-state-icon"><svg style={{ width: 32, height: 32, color: 'var(--text-slate-400)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg></div>
                 <div className="empty-state-title">No leads found</div>
                 <div className="empty-state-sub">Try a different email or phone number.</div>
               </div>
@@ -300,7 +300,7 @@ export default function ResultStep({ onNavigateToUpload }: ResultStepProps) {
           <div className="leads-table-container">
             {skipped.length === 0 ? (
               <div className="empty-state">
-                <div className="empty-state-icon">✅</div>
+                <div className="empty-state-icon"><svg style={{ width: 32, height: 32, color: '#10b981' }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div>
                 <div className="empty-state-title">No skipped records</div>
                 <div className="empty-state-sub">All records were successfully imported.</div>
               </div>

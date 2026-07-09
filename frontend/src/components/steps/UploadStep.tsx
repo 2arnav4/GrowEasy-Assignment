@@ -69,7 +69,7 @@ export default function UploadStep() {
 
         <div className="dropzone-icon-box">
           {isUploading ? (
-            <span className="spin" style={{ fontSize: 20 }}>⏳</span>
+            <span className="spin" style={{ display: 'inline-block', width: 20, height: 20, border: '3px solid #e2e8f0', borderTopColor: 'var(--brand-orange)', borderRadius: '50%' }}></span>
           ) : (
             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -91,7 +91,7 @@ export default function UploadStep() {
         {!isUploading && (
           <>
             <div className="dropzone-badge">
-              📁 Supported: CSV files only
+              Supported: CSV files only
             </div>
             <p className="dropzone-hint">
               Required: name, email, mobile number — any column names work (AI will map them)
@@ -103,7 +103,7 @@ export default function UploadStep() {
       {/* Error alert */}
       {error && (
         <div className="alert alert-error" style={{ marginBottom: 20 }}>
-          <span style={{ fontSize: 16 }}>⚠️</span>
+          <svg style={{ width: 16, height: 16, flexShrink: 0, color: '#dc2626' }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg>
           <span>{error}</span>
         </div>
       )}

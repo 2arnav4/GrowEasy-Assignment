@@ -140,7 +140,9 @@ export default function CSVImportModal({ onClose }: CSVImportModalProps) {
   const renderImporting = () => {
     return (
       <div style={{ padding: '24px 32px 32px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20 }}>
-        <div style={{ fontSize: 40 }}>🤖</div>
+        <div style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <svg style={{ width: 36, height: 36, color: 'var(--brand-orange)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+        </div>
         <div style={{ textAlign: 'center' }}>
           <p style={{ fontWeight: 700, fontSize: 16, color: 'var(--text-slate-800)', marginBottom: 4 }}>
             AI is processing your leads…
@@ -209,7 +211,7 @@ export default function CSVImportModal({ onClose }: CSVImportModalProps) {
                   {/* Upload icon */}
                   <div className="modal-dropzone-icon">
                     {isUploading ? (
-                      <span className="spin" style={{ fontSize: 24 }}>⏳</span>
+                      <span className="spin" style={{ display: 'inline-block', width: 24, height: 24, border: '3px solid #e2e8f0', borderTopColor: 'var(--brand-orange)', borderRadius: '50%' }}></span>
                     ) : (
                       <svg style={{ width: 28, height: 28, color: 'var(--text-slate-400)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -244,7 +246,7 @@ export default function CSVImportModal({ onClose }: CSVImportModalProps) {
                 {/* Error */}
                 {error && (
                   <div className="alert alert-error" style={{ marginBottom: 16 }}>
-                    <span>⚠️</span>
+                    <svg style={{ width: 16, height: 16, flexShrink: 0, color: '#dc2626' }} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg>
                     <span>{error}</span>
                   </div>
                 )}

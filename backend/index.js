@@ -28,9 +28,9 @@ app.get('/api/health', (req, res) => {
 app.listen(PORT, () => {
   const mode =
     process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'your_gemini_api_key_here'
-      ? '🤖 Gemini AI mode'
-      : '⚠️ Missing GEMINI_API_KEY';
-  console.log(`✅ GrowEasy Backend running on http://localhost:${PORT}`);
+      ? 'Gemini AI mode'
+      : 'Missing GEMINI_API_KEY';
+  console.log(`GrowEasy Backend running on http://localhost:${PORT} [${mode}]`);
 });
 
 export default app;

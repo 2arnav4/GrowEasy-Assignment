@@ -44,7 +44,7 @@ router.post('/', async (req, res) => {
     let failedBatches = 0;
 
     send('progress', {
-      message: `🚀 Starting AI extraction with Gemini... ${batches.length} batch(es) to process`,
+      message: `Starting AI extraction with Gemini... ${batches.length} batch(es) to process`,
       batch: 0,
       totalBatches: batches.length,
       percent: 5,
@@ -52,7 +52,7 @@ router.post('/', async (req, res) => {
 
     for (let i = 0; i < batches.length; i++) {
       send('progress', {
-        message: `🤖 Processing batch ${i + 1}/${batches.length} with Gemini AI...`,
+        message: `Processing batch ${i + 1}/${batches.length} with Gemini AI...`,
         batch: i + 1,
         totalBatches: batches.length,
         percent: Math.round(((i + 0.5) / batches.length) * 85) + 5,
@@ -65,7 +65,7 @@ router.post('/', async (req, res) => {
         allSkipped.push(...result.skipped);
 
         send('progress', {
-          message: `✅ Batch ${i + 1}/${batches.length} complete — ${result.parsed.length} leads extracted, ${result.skipped.length} skipped`,
+          message: `Batch ${i + 1}/${batches.length} complete — ${result.parsed.length} leads extracted, ${result.skipped.length} skipped`,
           batch: i + 1,
           totalBatches: batches.length,
           percent: Math.round(((i + 1) / batches.length) * 85) + 5,
@@ -83,7 +83,7 @@ router.post('/', async (req, res) => {
         );
 
         send('progress', {
-          message: `⚠️ Batch ${i + 1}/${batches.length} failed (${batchErr.message.slice(0, 100)}), marked as skipped and continuing...`,
+          message: `Batch ${i + 1}/${batches.length} failed (${batchErr.message.slice(0, 100)}), marked as skipped and continuing...`,
           batch: i + 1,
           totalBatches: batches.length,
           percent: Math.round(((i + 1) / batches.length) * 85) + 5,
@@ -92,7 +92,7 @@ router.post('/', async (req, res) => {
     }
 
     send('progress', {
-      message: `🎉 Import complete! ${allParsed.length} leads imported, ${allSkipped.length} skipped${failedBatches ? ` (${failedBatches} batch(es) failed AI processing)` : ''}.`,
+      message: `Import complete! ${allParsed.length} leads imported, ${allSkipped.length} skipped${failedBatches ? ` (${failedBatches} batch(es) failed AI processing)` : ''}.`,
       batch: -1,
       totalBatches: -1,
       percent: 100,
