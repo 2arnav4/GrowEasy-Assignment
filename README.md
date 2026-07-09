@@ -2,7 +2,7 @@
 
 AI-powered CSV importer for GrowEasy CRM. Upload any CSV format — Facebook leads, Google Ads exports, real estate sheets, or custom spreadsheets — and the AI intelligently maps and extracts CRM fields automatically.
 
-**Live Demo**: [Deployed URL]  
+**Live Demo**: [[Deployed URL]](https://grow-easy-assignment-iota.vercel.app/)  
 **GitHub**: https://github.com/2arnav4/GrowEasy-Assignment
 
 ---
