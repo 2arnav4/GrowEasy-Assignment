@@ -32,3 +32,5 @@ app.listen(PORT, () => {
       : '⚠️ Missing GEMINI_API_KEY';
   console.log(`✅ GrowEasy Backend running on http://localhost:${PORT}`);
 });
+
+export default app;
