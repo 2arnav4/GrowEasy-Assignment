@@ -4,14 +4,24 @@ import multer from 'multer';
 import { parseCSV } from '../services/csvService.js';
 
 const router = express.Router();
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
 
 /**
  * POST /api/upload
  * Accepts a CSV file, parses it, and returns headers + preview rows.
  * No AI processing happens here.
  */
-router.post('/', upload.single('file'), async (req, res) => {
+function handleUpload(req, res, next) {
+  upload.single('file')(req, res, (err) => {
+    if (!err) return next();
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return res.status(400).json({ error: 'File too large. Maximum size is 10MB.' });
+    }
+    return res.status(400).json({ error: err.message || 'File upload failed' });
+  });
+}
+
+router.post('/', handleUpload, async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No file uploaded' });
   }
