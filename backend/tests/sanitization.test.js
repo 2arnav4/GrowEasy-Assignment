@@ -4,6 +4,7 @@ import {
   isAllowedSource,
   shouldSkipRecord,
   sanitizeRecord,
+  isValidDate,
 } from '../services/aiService.js';
 
 console.log('🧪 Running backend sanitization and validation tests...');
@@ -63,6 +64,25 @@ try {
   assert.strictEqual(sanitizedBad.crm_status, ''); // bad enum -> ""
   assert.strictEqual(sanitizedBad.data_source, ''); // bad enum -> ""
   console.log('✅ Test 5 passed: sanitizeRecord correctly rejects and empties invalid enums.');
+
+  // Test 6: isValidDate
+  assert.strictEqual(isValidDate('2026-05-13 14:20:48'), true);
+  assert.strictEqual(isValidDate('2026-05-13'), true);
+  assert.strictEqual(isValidDate('not a date'), false);
+  assert.strictEqual(isValidDate(''), false);
+  console.log('✅ Test 6 passed: isValidDate correctly validates parseable dates.');
+
+  // Test 7: sanitizeRecord - blanks unparseable created_at
+  const badDateRecord = { name: 'Bob', created_at: 'not a date' };
+  assert.strictEqual(sanitizeRecord(badDateRecord).created_at, '');
+  const goodDateRecord = { name: 'Bob', created_at: '2026-05-13 14:20:48' };
+  assert.strictEqual(sanitizeRecord(goodDateRecord).created_at, '2026-05-13 14:20:48');
+  console.log('✅ Test 7 passed: sanitizeRecord blanks unparseable created_at values.');
+
+  // Test 8: sanitizeRecord - escapes real line breaks so a record stays one CSV row
+  const multilineRecord = { name: 'Alice', crm_note: 'Line one\nLine two\r\nLine three' };
+  assert.strictEqual(sanitizeRecord(multilineRecord).crm_note, 'Line one\\nLine two\\nLine three');
+  console.log('✅ Test 8 passed: sanitizeRecord escapes real line breaks in field values.');
 
   console.log('🎉 All backend tests passed successfully!');
   process.exit(0);
