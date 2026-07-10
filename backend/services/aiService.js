@@ -71,20 +71,36 @@ export function shouldSkipRecord(rec) {
 }
 
 /**
+ * Escapes real line breaks into literal "\n" so a record always stays
+ * a single physical CSV row, even if the AI slips one in despite the prompt.
+ */
+function escapeLineBreaks(value) {
+  return value.replace(/\r\n|\r|\n/g, '\\n');
+}
+
+/** Returns true when value is a date string that new Date() can parse. */
+export function isValidDate(value) {
+  return value !== '' && !isNaN(new Date(value).getTime());
+}
+
+/**
  * Sanitizes one AI-returned record:
  * - Ensures all CRM fields exist and are strings.
+ * - Escapes real line breaks so the record stays a single CSV row.
  * - Forces crm_status to allowed enum or "".
  * - Forces data_source to allowed enum or "".
+ * - Blanks created_at if it isn't parseable by `new Date()`.
  * - Normalises null/undefined to "".
  */
 export function sanitizeRecord(raw) {
   const rec = {};
   for (const field of CRM_FIELDS) {
     const val = raw[field];
-    rec[field] = val === null || val === undefined ? '' : String(val).trim();
+    rec[field] = val === null || val === undefined ? '' : escapeLineBreaks(String(val).trim());
   }
   if (!isAllowedStatus(rec.crm_status)) rec.crm_status = '';
   if (rec.data_source !== '' && !isAllowedSource(rec.data_source)) rec.data_source = '';
+  if (!isValidDate(rec.created_at)) rec.created_at = '';
   return rec;
 }
 
