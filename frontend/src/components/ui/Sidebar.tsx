@@ -88,9 +88,9 @@ export default function Sidebar({ currentView, onNavigate }: SidebarProps) {
       >
         {/* ── Logo ──
           TO ADD YOUR LOGO IMAGE:
-          1. Drop your image file into: frontend/public/groweasy-logo.png
+          1. Drop your image file into: frontend/public/leadflow-logo.png
           2. Replace the block below with:
-             <img src="/groweasy-logo.png" alt="GrowEasy" style={{ height: 32 }} />
+             <img src="/leadflow-logo.png" alt="LeadFlow" style={{ height: 32 }} />
       */}
         <div style={{ padding: 24 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -126,7 +126,7 @@ export default function Sidebar({ currentView, onNavigate }: SidebarProps) {
                 color: "var(--text-slate-900)",
               }}
             >
-              GrowEasy
+              LeadFlow
             </span>
           </div>
         </div>

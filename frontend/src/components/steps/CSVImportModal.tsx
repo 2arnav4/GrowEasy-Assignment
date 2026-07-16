@@ -29,16 +29,16 @@ function formatFileSize(bytes: number): string {
 function downloadSampleCSV() {
   const sample = [
     "created_at,name,email,country_code,mobile_without_country_code,company,city,state,country,lead_owner,crm_status,crm_note,data_source",
-    "2026-05-13 14:20:48,John Doe,john.doe@example.com,+91,9876543210,GrowEasy,Mumbai,Maharashtra,India,test@groweasy.ai,GOOD_LEAD_FOLLOW_UP,Client asked to reschedule demo,,",
-    "2026-05-13 14:25:30,Sarah Johnson,sarah.johnson@example.com,+91,9876543211,Tech Solutions,Bangalore,Karnataka,India,test@groweasy.ai,DID_NOT_CONNECT,Person was busy,,",
-    "2026-05-13 14:30:15,Rajesh Patel,rajesh.patel@example.com,+91,9876543212,Startup Inc,Delhi,Delhi,India,test@groweasy.ai,BAD_LEAD,Not interested,,",
-    "2026-05-13 14:35:22,Priya Singh,priya.singh@example.com,+91,9876543213,Enterprise Corp,Pune,Maharashtra,India,test@groweasy.ai,SALE_DONE,Deal closed onboarding in progress,,",
+    "2026-05-13 14:20:48,John Doe,john.doe@example.com,+91,9876543210,LeadFlow,Mumbai,Maharashtra,India,test@leadflow.ai,GOOD_LEAD_FOLLOW_UP,Client asked to reschedule demo,,",
+    "2026-05-13 14:25:30,Sarah Johnson,sarah.johnson@example.com,+91,9876543211,Tech Solutions,Bangalore,Karnataka,India,test@leadflow.ai,DID_NOT_CONNECT,Person was busy,,",
+    "2026-05-13 14:30:15,Rajesh Patel,rajesh.patel@example.com,+91,9876543212,Startup Inc,Delhi,Delhi,India,test@leadflow.ai,BAD_LEAD,Not interested,,",
+    "2026-05-13 14:35:22,Priya Singh,priya.singh@example.com,+91,9876543213,Enterprise Corp,Pune,Maharashtra,India,test@leadflow.ai,SALE_DONE,Deal closed onboarding in progress,,",
   ].join("\n");
   const blob = new Blob([sample], { type: "text/csv" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "groweasy_sample_leads.csv";
+  a.download = "leadflow_sample_leads.csv";
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -375,7 +375,7 @@ export default function CSVImportModal({ onClose }: CSVImportModalProps) {
                       </div>
                       <p className="modal-dropzone-hint">
                         No fixed headers required. Upload any CSV with lead
-                        data; AI maps the columns into GrowEasy CRM fields.
+                        data; AI maps the columns into LeadFlow CRM fields.
                       </p>
                     </>
                   )}

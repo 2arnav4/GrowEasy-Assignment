@@ -19,7 +19,7 @@ const TOPBAR: Record<string, { title: string; subtitle: string }> = {
   'whatsapp-account':{ title: 'WhatsApp Account',      subtitle: 'Manage WhatsApp business integration' },
   'tele-calling':    { title: 'Tele Calling',          subtitle: 'Manage calls and call logs' },
   'crm-fields':      { title: 'CRM Fields',            subtitle: 'Customise your CRM data structure' },
-  'api-center':      { title: 'API Center',            subtitle: 'Access GrowEasy APIs and webhooks' },
+  'api-center':      { title: 'API Center',            subtitle: 'Access LeadFlow APIs and webhooks' },
 };
 
 const PAGE_LABELS: Record<string, string> = {
@@ -48,7 +48,7 @@ function ComingSoon({ view }: { view: ViewId }) {
         {PAGE_LABELS[view] ?? String(view)}
       </h2>
       <p style={{ fontSize: 14, color: 'var(--text-slate-500)', textAlign: 'center', maxWidth: 360 }}>
-        This section is part of the full GrowEasy CRM and is not included in this assignment demo.
+        This section is part of the full CRM dashboard and is not included in this importer utility.
       </p>
     </div>
   );

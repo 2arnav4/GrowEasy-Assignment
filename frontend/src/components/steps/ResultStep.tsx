@@ -60,7 +60,7 @@ export default function ResultStep({ onNavigateToUpload }: ResultStepProps) {
   const handleDownload = () => {
     downloadCSV(
       parsed as unknown as Record<string, string>[],
-      `groweasy_crm_${fileName.replace('.csv', '')}_${Date.now()}.csv`
+      `leadflow_crm_${fileName.replace('.csv', '')}_${Date.now()}.csv`
     );
     dispatch(
       addToast({
@@ -351,7 +351,7 @@ export default function ResultStep({ onNavigateToUpload }: ResultStepProps) {
       {parsed.length > 0 && (
         <div className="floating-action-bar" onClick={handleDownload} title="Download extracted CRM leads as CSV">
           <span className="floating-status-bold">Done.</span>
-          <span className="floating-status-muted">Download GrowEasy Leads CSV</span>
+          <span className="floating-status-muted">Download LeadFlow Leads CSV</span>
         </div>
       )}
     </div>

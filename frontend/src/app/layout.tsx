@@ -7,12 +7,12 @@ import ToastContainer from '@/components/ui/ToastContainer';
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: 'GrowEasy — AI CSV Importer',
+  title: 'LeadFlow — AI CSV Importer',
   description:
-    'Intelligently import CRM leads from any CSV format using AI-powered field mapping. Built for GrowEasy CRM.',
+    'Intelligently import CRM leads from any CSV format using AI-powered field mapping. Built for LeadFlow CRM.',
   openGraph: {
-    title: 'GrowEasy — AI CSV Importer',
-    description: 'AI-powered CSV lead importer for GrowEasy CRM',
+    title: 'LeadFlow — AI CSV Importer',
+    description: 'AI-powered CSV lead importer for LeadFlow CRM',
     type: 'website',
   },
 };

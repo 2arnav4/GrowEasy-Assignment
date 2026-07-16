@@ -26,7 +26,7 @@ try {
 
   // Test 3: shouldSkipRecord
   assert.strictEqual(
-    shouldSkipRecord({ email: 'test@groweasy.ai', mobile_without_country_code: '' }),
+    shouldSkipRecord({ email: 'test@leadflow.ai', mobile_without_country_code: '' }),
     false
   );
   assert.strictEqual(

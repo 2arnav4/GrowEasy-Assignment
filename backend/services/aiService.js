@@ -108,9 +108,9 @@ export function sanitizeRecord(raw) {
 
 function buildPrompt(headers, rows) {
   const rowsJson = JSON.stringify(rows, null, 2);
-  return `You are a CRM data extraction assistant for GrowEasy CRM.
+  return `You are a CRM data extraction assistant for LeadFlow CRM.
 
-Given the following CSV data (as JSON objects), intelligently extract and transform each record into the GrowEasy CRM format.
+Given the following CSV data (as JSON objects), intelligently extract and transform each record into the LeadFlow CRM format.
 The column names may be in any format — map them intelligently to CRM fields based on both header names AND actual values.
 
 CSV Column Headers: ${headers.join(', ')}

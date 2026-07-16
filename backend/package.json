@@ -1,5 +1,5 @@
 {
-  "name": "groweasy-csv-importer-backend",
+  "name": "leadflow-csv-importer-backend",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
